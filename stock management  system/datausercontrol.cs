@@ -38,7 +38,7 @@ namespace stock_management__system
 
         public async void Loaddata()
         {
-            await Task.Run(async () => await Task.Delay(30)); // Simulate a delay for loading data
+            await Task.Run(async () => await Task.Delay(30)); 
             {
                 con.Connect();
                
@@ -70,11 +70,11 @@ namespace stock_management__system
                     finally
                     {
                         dr.Close();
-                        connectclass.con.Close();// Ensure the SqlDataReader is closed after reading
+                        connectclass.con.Close();
                     }
                 }
 
-                // Update UI safely from the main thread
+               
                 this.Invoke(new Action(() =>
                 {
                     profitlabel.Text = FormatNumber(totalSale - totalPurchase);
@@ -83,11 +83,9 @@ namespace stock_management__system
                 }));
             };
 
-            // Load charts and dropdown asynchronously
             await Task.Run(() => LoadStockPrediction());
             await Task.Run(() => LoadMonthlySalesGrowth());
 
-            // Load years directly on the UI thread
             this.Invoke(new Action(() => LoadYearsIntoComboBox()));
         }
 
@@ -107,12 +105,7 @@ namespace stock_management__system
                 int selectedYear = Convert.ToInt32(cmbYear.SelectedValue);
                 LoadChartDatacar(selectedYear);
             }
-            //  LoadStockPrediction();
-            //  LoadMonthlySalesGrowth();
-            // LoadYearsIntoComboBox();
-            //  Loaddata();
-            // GetSalesData();
-            //   LoadMonthlySalesGrowth();
+            
 
 
 
@@ -237,26 +230,23 @@ ORDER BY M.MonthNum, RP.NetTotalSales DESC;";
             DataTable dataTable = new DataTable();
             adapter.Fill(dataTable);
 
-            // Clear previous chart data
             cartesianChart1.Series.Clear();
             cartesianChart1.AxisX.Clear();
             cartesianChart1.AxisY.Clear();
 
-            // Define months for X-Axis
             string[] months = { "Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sep", "Oct", "Nov", "Dec" };
 
             var products = dataTable.AsEnumerable()
                                     .Select(row => row["ProductName"].ToString())
                                     .Distinct();
 
-            // Define chart series for each product
             foreach (var product in products)
             {
                 ChartValues<double> productValues = new ChartValues<double>();
 
                 for (int month = 1; month <= 12; month++)
                 {
-                    string monthName = months[month - 1]; // Convert index to month name
+                    string monthName = months[month - 1]; 
                     double netTotalSales = dataTable.AsEnumerable()
                                                     .Where(row => row["ProductName"].ToString() == product
                                                                && row["MonthName"].ToString() == monthName)
@@ -266,27 +256,26 @@ ORDER BY M.MonthNum, RP.NetTotalSales DESC;";
                     productValues.Add(netTotalSales);
                 }
 
-                // Add series to the chart
+               
                 cartesianChart1.Series.Add(new LineSeries
                 {
                     Title = product,
                     Values = productValues,
-                    StrokeThickness = 3, // Line thickness
-                    PointGeometrySize = 10, // Size of data points
-                  // Fill = System.Windows.Media.Brushes.Transparent // No fill under the line
+                    StrokeThickness = 3, 
+                    PointGeometrySize = 10, 
+                  
                 });
             }
 
-            // Configure X-Axis (Months)
+            
             cartesianChart1.AxisX.Add(new LiveCharts.Wpf.Axis
             {
                 Title = "Months",
-                Labels = months.ToList(), // Set month labels
+                Labels = months.ToList(), 
                 FontSize = 20
                 
             });
 
-            // Configure Y-Axis (Profit & Loss)
             cartesianChart1.AxisY.Add(new LiveCharts.Wpf.Axis
             {
                 Title = "Profit & Loss",
@@ -315,10 +304,9 @@ ORDER BY M.MonthNum, RP.NetTotalSales DESC;";
         }
         private void LoadStockPrediction()
         {
-            // Get past sales data
+         
             DataTable salesData = GetSalesData();
 
-            // Create a table to store predictions
             DataTable predictionTable = new DataTable();
             predictionTable.Columns.Add("ProductID", typeof(int));
             predictionTable.Columns.Add("ProductName", typeof(string));
@@ -336,7 +324,7 @@ ORDER BY M.MonthNum, RP.NetTotalSales DESC;";
             foreach (var productGroup in productGroups)
             {
                 int productId = Convert.ToInt32(productGroup.Key.ProductID);
-                string productName = productGroup.Key.ProductName.ToString(); // Get product name
+                string productName = productGroup.Key.ProductName.ToString(); 
 
                 var months = productGroup
                     .Where(row => row["Month"] != DBNull.Value && row["TotalSold"] != DBNull.Value)
@@ -447,12 +435,12 @@ ORDER BY M.MonthNum, RP.NetTotalSales DESC;";
         }
         private string FormatNumber(int number)
         {
-            if (number >= 1000000) // 1M and above
+            if (number >= 1000000) 
                 return (number / 1000000D).ToString("0.#M");
-            else if (number >= 1000) // 1K and above
+            else if (number >= 1000) 
                 return (number / 1000D).ToString("0.#K");
             else
-                return number.ToString(); // Show normal number if less than 1K
+                return number.ToString(); 
         }
 
         private void label4_Click(object sender, EventArgs e)
@@ -493,7 +481,6 @@ ORDER BY M.MonthNum, RP.NetTotalSales DESC;";
         {
             con.Connect();
 
-            // Get current month and previous month sales
             string query = @"
  SELECT 
      SUM(CASE WHEN MONTH(Date) = MONTH(GETDATE()) AND YEAR(Date) = YEAR(GETDATE()) THEN Total ELSE 0 END) AS CurrentMonthSales,
@@ -516,7 +503,6 @@ ORDER BY M.MonthNum, RP.NetTotalSales DESC;";
             dr.Close();
             connectclass.con.Close();
 
-            // Calculate growth percentage
             if (previousMonthSales > 0)
             {
                 growthPercentage = ((currentMonthSales - previousMonthSales) / previousMonthSales) * 100;

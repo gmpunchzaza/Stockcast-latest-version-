@@ -19,7 +19,7 @@ namespace stock_management__system
 
         private void tab_Load(object sender, EventArgs e)
         {
-            // TODO: This line of code loads data into the 'stockDataSet.Suppliers' table. You can move, or remove it, as needed.
+            
             this.suppliersTableAdapter.Fill(this.stockDataSet.Suppliers);
 
         }

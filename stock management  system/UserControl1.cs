@@ -70,8 +70,7 @@ namespace stock_management__system
                     int stockPercentageRow = (int)Math.Round((double)stockQty / 5000 * 100);
 
                     int rowIndex = dt.Rows.IndexOf(row);
-
-                    // Ensure the row exists before setting the value
+                    
                     if (rowIndex < dataGridView1.Rows.Count)
                     {
                         dataGridView1.Rows[rowIndex].Cells["StockProgress"].Value = stockPercentageRow;

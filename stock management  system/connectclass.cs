@@ -32,20 +32,6 @@ namespace stock_management__system
             }
         }
 
-     /*   public void Disconnect()
-        {
-            try
-            {
-                if (con != null && con.State == System.Data.ConnectionState.Open)
-                {
-                    con.Close();
-                }
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error closing connection: " + ex.Message);
-            }
-        }*/
     }
 }
 
